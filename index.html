@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Compare up to 10 text files side by side against a baseline.">
+<title>MultiDiff</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>MultiDiff</h1>
+  <button id="add" type="button">Add files</button>
+  <button id="paste" type="button">Paste text</button>
+  <button id="clear" type="button">Clear</button>
+  <label><input id="only-diff" type="checkbox"> Only differences</label>
+  <label><input id="ignore-ws" type="checkbox"> Ignore whitespace</label>
+  <input id="picker" type="file" multiple hidden>
+  <p id="message" role="status"></p>
+</header>
+
+<main id="view" tabindex="0" aria-label="File comparison"></main>
+
+<dialog id="paste-dialog" aria-labelledby="paste-title">
+  <form method="dialog">
+    <h2 id="paste-title">Paste text</h2>
+    <label>Name <input id="paste-name" type="text" autocomplete="off"></label>
+    <label>Text <textarea id="paste-text" rows="14" spellcheck="false"></textarea></label>
+    <div class="actions">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button value="add">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="diff.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
