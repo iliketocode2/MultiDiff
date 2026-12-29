@@ -115,6 +115,7 @@ function renderCell(cell, file, baseLine, ignoreWhitespace) {
 function render() {
   const { scrollLeft, scrollTop } = view;
   view.replaceChildren();
+  $('export').disabled = files.length < 2;
   if (!files.length) {
     view.append(el('p', 'hint', 'Drop up to 10 text files here, or use the buttons above. Files stay in your browser.'));
     return;
@@ -146,6 +147,51 @@ function render() {
   view.scrollTo(scrollLeft, scrollTop);
 }
 
+// Builds a standalone page showing the comparison as it is on screen now.
+function buildExport(date) {
+  const content = view.cloneNode(true);
+  content.querySelectorAll('button').forEach((node) => node.remove());
+  content.querySelectorAll('.head .cell').forEach((cell, i) => {
+    const name = el('span', 'name', files[i].name);
+    name.title = files[i].name;
+    cell.querySelector('.name').replaceWith(name);
+  });
+
+  const notes = [`Baseline: ${files[0].name}`, `Exported ${date.toLocaleString()}`];
+  if ($('only-diff').checked) notes.push('Only differences shown');
+  if ($('ignore-ws').checked) notes.push('Whitespace ignored');
+  const header = el('header');
+  header.append(el('h1', '', 'MultiDiff'), el('span', 'tag', notes.join(' · ')));
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MultiDiff export</title>
+${$('styles').outerHTML}
+</head>
+<body>
+${header.outerHTML}
+${content.outerHTML}
+</body>
+</html>
+`;
+}
+
+function exportFile() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const day = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-');
+  const time = pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+  const link = el('a');
+  link.href = URL.createObjectURL(new Blob([buildExport(now)], { type: 'text/html' }));
+  link.download = `multidiff-${day}-${time}.html`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+$('export').addEventListener('click', exportFile);
 $('add').addEventListener('click', () => $('picker').click());
 $('picker').addEventListener('change', (event) => {
   addFiles([...event.target.files]);

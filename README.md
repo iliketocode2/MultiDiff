@@ -8,6 +8,8 @@ Drop files on the page, pick them with **Add files**, or use **Paste text**. The
 - Red: a baseline line missing from this file
 - Yellow: a changed line, with the words that differ marked
 
+**Export** saves the comparison as an HTML file you can open later without this site. It keeps the view you have on screen, including the two checkboxes, and it contains the text of your files.
+
 Files are read in your browser and never uploaded. Refreshing the page clears them.
 
 ## Development
