@@ -4,6 +4,8 @@ Compare up to 10 text files side by side: https://iliketocode2.github.io/MultiDi
 
 Drop files on the page, pick them with **Add files**, or use **Paste text**. The first file is the baseline and stays pinned on the left. Every other file is compared with it, and **Make baseline** switches to a different one.
 
+**Edit** opens a file's name and text. The text is already selected, so you can paste a new version straight over it. This only changes the copy on the page, not the file on your computer.
+
 - Green: a line the baseline doesn't have
 - Red: a baseline line missing from this file
 - Yellow: a changed line, with the words that differ marked

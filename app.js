@@ -10,6 +10,7 @@ const dialog = $('paste-dialog');
 // The first file is the baseline. Each file is { name, lines, pasted }.
 let files = [];
 let pasteCount = 0;
+let editing = null; // The file open in the dialog, or null when pasting a new one.
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -89,6 +90,7 @@ function renderHead(file, index) {
     );
   }
   cell.append(
+    button('Edit', `Edit ${file.name}`, () => openDialog(file)),
     button('×', `Remove ${file.name}`, () => {
       files.splice(index, 1);
       $('message').textContent = '';
@@ -198,15 +200,34 @@ $('picker').addEventListener('change', (event) => {
   event.target.value = '';
 });
 
-$('paste').addEventListener('click', () => {
-  $('paste-name').value = `Pasted ${pasteCount + 1}`;
-  $('paste-text').value = '';
-  dialog.returnValue = '';
+// Opens the dialog to edit a file, or to paste a new one if no file is given.
+function openDialog(file = null) {
+  const text = $('paste-text');
+  editing = file;
+  $('paste-title').textContent = file ? 'Edit file' : 'Paste text';
+  $('paste-save').textContent = file ? 'Save' : 'Add';
+  $('paste-name').value = file ? file.name : `Pasted ${pasteCount + 1}`;
+  text.value = file ? file.lines.join('\n') : '';
+  // splitLines drops one final line break, so keep a blank last line.
+  if (file?.lines.at(-1) === '') text.value += '\n';
   dialog.showModal();
-  $('paste-text').focus();
-});
-dialog.addEventListener('close', () => {
-  if (dialog.returnValue !== 'add') return;
+  // Select everything so pasting replaces the old text.
+  text.focus();
+  text.select();
+  text.scrollTop = 0;
+}
+
+$('paste').addEventListener('click', () => openDialog());
+$('paste-cancel').addEventListener('click', () => dialog.close());
+// Runs on save only. The form then closes the dialog by itself.
+$('paste-form').addEventListener('submit', () => {
+  if (editing) {
+    editing.name = $('paste-name').value.trim() || editing.name;
+    editing.lines = splitLines($('paste-text').value);
+    $('message').textContent = '';
+    render();
+    return;
+  }
   pasteCount++;
   const name = $('paste-name').value.trim() || `Pasted ${pasteCount}`;
   addToView([{ name, lines: splitLines($('paste-text').value), pasted: true }]);

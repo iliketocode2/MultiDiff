@@ -158,6 +158,8 @@ dialog textarea { font-family: ui-monospace, Consolas, Menlo, monospace; font-si
 
 @media (max-width: 700px) {
   .table { --column: 60vw; }
+  .head .cell { flex-wrap: wrap; }
+  .name { flex-basis: 100%; }
 }
 </style>
 </head>
@@ -177,13 +179,13 @@ dialog textarea { font-family: ui-monospace, Consolas, Menlo, monospace; font-si
 <main id="view" tabindex="0" aria-label="File comparison"></main>
 
 <dialog id="paste-dialog" aria-labelledby="paste-title">
-  <form method="dialog">
+  <form id="paste-form" method="dialog">
     <h2 id="paste-title">Paste text</h2>
     <label>Name <input id="paste-name" type="text" autocomplete="off"></label>
     <label>Text <textarea id="paste-text" rows="14" spellcheck="false"></textarea></label>
     <div class="actions">
-      <button value="cancel" formnovalidate>Cancel</button>
-      <button value="add">Add</button>
+      <button id="paste-cancel" type="button">Cancel</button>
+      <button id="paste-save">Add</button>
     </div>
   </form>
 </dialog>
